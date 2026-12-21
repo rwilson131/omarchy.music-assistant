@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.19] - 2026-12-21
+
+### Fixed
+- Show Music Assistant's reason for a refused player or queue action (seek, play, volume, grouping and the rest), not only for refused reads. 1.1.18 covered reads only; actions discarded the reply.
+
 ## [1.1.18] - 2026-12-21
 
 ### Fixed

@@ -75,6 +75,14 @@ test("API requests keep credentials and user data out of argv", async () => {
     "player_queues/save_as_playlist", { name: "private playlist name" }, "action", "8")
   assert.equal(JSON.parse(action.body).args.name, "private playlist name")
   assert.equal(action.script.includes("private playlist name"), false)
+  assert.match(action.script, /trap 'rm -f "\$AUTH" "\$BODY" "\$REPLY"' EXIT/)
+  assert.match(action.script, /case "\$OUT" in 200\\ \*\) ;; \*\) head -c 1000 "\$REPLY" ;; esac/)
+
+  assert.equal(api.errorDetail('{"message_id":"m","error_code":10,"details":"The player is not available.","data":null}'), "The player is not available.")
+  assert.equal(api.errorDetail('{"error":{"message":"rejected"}}'), "rejected")
+  assert.equal(api.errorDetail("<html>Bad Gateway</html>"), "")
+  assert.equal(api.errorDetail(""), "")
+  assert.equal(api.errorDetail('{"result":[]}'), "")
 })
 
 test("server-provided image URLs are restricted to HTTP(S)", async () => {
@@ -380,7 +388,7 @@ test("manifest, preview and third-party notices remain publication-ready", async
   const manifest = JSON.parse(await text("manifest.json"))
   assert.equal(manifest.schemaVersion, 1)
   assert.equal(manifest.id, "io.github.rwilson131.music-assistant")
-  assert.equal(manifest.version, "1.1.18")
+  assert.equal(manifest.version, "1.1.19")
   assert.deepEqual([...manifest.kinds].sort(), ["bar-widget", "service"])
 
   const png = await readFile(new URL("preview.png", root))
@@ -400,7 +408,7 @@ test("manifest, preview and third-party notices remain publication-ready", async
     text("README.md"), text("THIRD_PARTY_NOTICES.md"), text("LICENSES/Apache-2.0.txt"),
   ])
   const changelog = await text("CHANGELOG.md")
-  assert.match(changelog, /^## \[Unreleased\]\n\n## \[1\.1\.18\] - 2026-12-21\n\n### Fixed\n[\s\S]*?\n### Changed\n[\s\S]*?\n## \[1\.1\.17\] - 2026-10-28\n\n### Security\n[\s\S]*?\n## \[1\.1\.16\] - 2026-10-26\n\n### Changed\n[\s\S]*?\n### Fixed\n[\s\S]*?\n## \[1\.1\.15\] - 2026-10-26\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.14\] - 2026-10-23\n\n### Changed\n[\s\S]*?\n## \[1\.1\.13\] - 2026-10-23\n\n### Added\n[\s\S]*?\n### Fixed\n[\s\S]*?\n### Changed\n[\s\S]*?\n## \[1\.1\.12\] - 2026-10-23\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.11\] - 2026-10-23\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.10\] - 2026-10-19\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.9\] - 2026-10-13\n\n### Changed\n[\s\S]*?\n\n## \[1\.1\.8\] - 2026-10-10\n\n### Security\n[\s\S]*?\n\n## \[1\.1\.7\] - 2026-10-09$/m)
+  assert.match(changelog, /^## \[Unreleased\]\n\n## \[1\.1\.19\] - 2026-12-21\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.18\] - 2026-12-21\n\n### Fixed\n[\s\S]*?\n### Changed\n[\s\S]*?\n## \[1\.1\.17\] - 2026-10-28\n\n### Security\n[\s\S]*?\n## \[1\.1\.16\] - 2026-10-26\n\n### Changed\n[\s\S]*?\n### Fixed\n[\s\S]*?\n## \[1\.1\.15\] - 2026-10-26\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.14\] - 2026-10-23\n\n### Changed\n[\s\S]*?\n## \[1\.1\.13\] - 2026-10-23\n\n### Added\n[\s\S]*?\n### Fixed\n[\s\S]*?\n### Changed\n[\s\S]*?\n## \[1\.1\.12\] - 2026-10-23\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.11\] - 2026-10-23\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.10\] - 2026-10-19\n\n### Fixed\n[\s\S]*?\n## \[1\.1\.9\] - 2026-10-13\n\n### Changed\n[\s\S]*?\n\n## \[1\.1\.8\] - 2026-10-10\n\n### Security\n[\s\S]*?\n\n## \[1\.1\.7\] - 2026-10-09$/m)
   assert.match(readme, /^## Requirements$/m)
   assert.match(readme, /^## Removal$/m)
   assert.match(readme, /^## Pandora stream recovery$/m)

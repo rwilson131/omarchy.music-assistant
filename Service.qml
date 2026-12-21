@@ -1022,11 +1022,15 @@ Item {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
-        // "<http_code> <seconds>" (see MaApi._buildCurlScript).
-        var parts = String(text || "").trim().split(/\s+/)
+        // "<http_code> <seconds>", then the reply of a refused action
+        // (see MaApi._buildCurlScript).
+        var out = String(text || "")
+        var newline = out.indexOf("\n")
+        var parts = (newline >= 0 ? out.substring(0, newline) : out).trim().split(/\s+/)
         actionProc.httpCode = parts[0] || ""
         var elapsed = parts.length > 1 ? parseFloat(parts[1]) : 0
-        if (root.actionContextCurrent(actionProc.actionContext)) root.reportActionStatus(actionProc.actionCommand, actionProc.httpCode, elapsed, actionProc.actionArgs, actionProc.actionContext)
+        var detail = newline >= 0 ? MaApi.errorDetail(out.substring(newline + 1)) : ""
+        if (root.actionContextCurrent(actionProc.actionContext)) root.reportActionStatus(actionProc.actionCommand, actionProc.httpCode, elapsed, actionProc.actionArgs, actionProc.actionContext, detail)
       }
     }
     onExited: function(code, status) {
@@ -1050,7 +1054,7 @@ Item {
   // Actions print only the HTTP status. Anything but 200 means Music Assistant
   // rejected the command (e.g. a provider that is signed out cannot play its
   // stations); tell the user instead of silently doing nothing.
-  function reportActionStatus(command, httpCode, elapsedSec, args, actionContext) {
+  function reportActionStatus(command, httpCode, elapsedSec, args, actionContext, detail) {
     if (!httpCode || httpCode === "000") return
     if (httpCode === "200") {
       if (command.indexOf("player_queues/") === 0 || MaApi.isPlayCommand(command)
@@ -1067,6 +1071,13 @@ Item {
       return
     var isPlay = MaApi.isPlayCommand(command)
     var what = isPlay ? "Playback failed" : "Command failed (" + command.split("/").pop() + ")"
+    // The server's own reason (MA 2.11+) beats a generic hint; auth failures
+    // keep their fixed text.
+    var reason = detail && httpCode !== "401" && httpCode !== "403" ? String(detail) : ""
+    if (reason) {
+      root.reportActionFailure(what + ": " + reason)
+      return
+    }
     var hint = isPlay && httpCode === "500" ? " — check the music provider connection" : ""
     root.reportActionFailure(what + hint + " [HTTP " + httpCode + "]")
   }

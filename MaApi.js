@@ -86,13 +86,34 @@ function _buildCurlScript(url, maxTime, includeOutput) {
       "cat \"$REPLY\"\n"
   }
 
-  // Actions do not need their response body. Print status and elapsed time so
-  // callers can report failures and identify the server's 15-second stream-slot wait.
+  // Actions print "<http_code> <seconds>" so callers can report failures and
+  // identify the server's 15-second stream-slot wait. A refused action also
+  // prints the first 1000 bytes of the reply on the next line: Music Assistant
+  // 2.11+ puts the reason there ({error_code, details}). curl's exit code is
+  // kept as the script's exit code (set -e).
   return tempSetup +
-    "chmod 600 \"$AUTH\" \"$BODY\"\n" +
-    "trap 'rm -f \"$AUTH\" \"$BODY\"' EXIT\n" + inputSetup + request +
-    "-o /dev/null -w '%{http_code} %{time_total}' '" + escapedUrl + "/api' " +
-    "--data-binary '@'\"$BODY\"\n"
+    "REPLY=$(mktemp -t ma-reply.XXXXXX)\n" +
+    "chmod 600 \"$AUTH\" \"$BODY\" \"$REPLY\"\n" +
+    "trap 'rm -f \"$AUTH\" \"$BODY\" \"$REPLY\"' EXIT\n" + inputSetup +
+    "OUT=$(" + request + "-o \"$REPLY\" -w '%{http_code} %{time_total}' '" + escapedUrl + "/api' " +
+    "--data-binary '@'\"$BODY\")\n" +
+    "printf '%s\\n' \"$OUT\"\n" +
+    "case \"$OUT\" in 200\\ *) ;; *) head -c 1000 \"$REPLY\" ;; esac\n"
+}
+
+// The reason in a Music Assistant error reply, or "". Handles the 2.11+
+// {error_code, details} shape and the older {error: {message}} shape.
+function errorDetail(raw) {
+  if (!raw) return ""
+  var payload
+  try { payload = JSON.parse(String(raw)) } catch (e) { return "" }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return ""
+  var detail = ""
+  if (payload.error) detail = typeof payload.error === "object" ? payload.error.message : payload.error
+  else if (payload.error_code !== undefined && payload.error_code !== null) detail = payload.details
+  detail = String(detail || "").replace(/\s+/g, " ").trim()
+  if (detail.length > 300) detail = detail.substring(0, 300) + "…"
+  return detail
 }
 
 // Script + token for a command whose reply the caller wants. maxTime (seconds,
