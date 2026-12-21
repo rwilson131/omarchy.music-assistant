@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.18] - 2026-12-21
+
+### Fixed
+- Show the reason Music Assistant 2.11 gives when it refuses a player or queue action (for example "The player is not available.") instead of a bare HTTP status. Authentication and permission failures keep their fixed text.
+
+### Changed
+- Document Music Assistant 2.11.1 as the tested version and note that a Guest account token can no longer control players.
+
 ## [1.1.17] - 2026-10-28
 
 ### Security
