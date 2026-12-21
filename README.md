@@ -11,14 +11,16 @@ IPC surface for keybindings and scripts.
 This is the [rwilson131](https://github.com/rwilson131/omarchy.music-assistant)
 fork of the plugin originally written by
 [manologarciadev](https://github.com/manologarciadev/omarchy.music-assistant).
-See [Credits](#credits). Tested against Music Assistant 2.10.8 and Omarchy 4.0.
+See [Credits](#credits). Tested against Music Assistant 2.11.1 and Omarchy 4.0.
 
 ## Requirements
 
 - Omarchy 4 with the Quattro shell and its `qs` IPC client.
-- A reachable Music Assistant server (tested with 2.10.8).
+- A reachable Music Assistant server (tested with 2.11.1).
 - A long-lived Music Assistant access token; the token grants administrator
-  access to that server.
+  access to that server. Since Music Assistant 2.11 a token of a Guest
+  account can browse but not control players or queues, so create it from a
+  User or administrator account.
 - `bash` and `curl` for API requests. The optional contextual volume-key
   helper also uses `jq`. These commands are included in a normal Omarchy
   installation.

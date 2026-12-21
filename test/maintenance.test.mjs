@@ -444,7 +444,11 @@ test('actual MaRequest parser distinguishes results from transport, HTTP, JSON a
     ['invalid', false, null, 'Music Assistant test returned invalid data'],
     ['{"error":{"message":"rejected"}}', false, null, 'Music Assistant test: rejected'],
     ['__MA_HTTP__ 0 401\n{"error":{"message":"do not expose"}}', false, null, 'Music Assistant authentication failed (test) [HTTP 401]'],
-    ['__MA_HTTP__ 28 000\n', false, null, 'Music Assistant test timed out']
+    ['__MA_HTTP__ 28 000\n', false, null, 'Music Assistant test timed out'],
+    ['__MA_HTTP__ 0 404\n{"message_id":"m","error_code":10,"details":"The player is not available.","data":null}', false, null, 'Music Assistant test: The player is not available.'],
+    ['{"error_code":10,"details":"Kitchen is switched off."}', false, null, 'Music Assistant test: Kitchen is switched off.'],
+    ['__MA_HTTP__ 0 500\nnot json', false, null, 'Music Assistant test failed [HTTP 500]'],
+    ['__MA_HTTP__ 0 403\n{"error_code":20,"details":"do not expose"}', false, null, 'Music Assistant permission denied (test) [HTTP 403]']
   ]
   for (const [text, valid, expected, expectedError] of cases) {
     let actual, reported = ''

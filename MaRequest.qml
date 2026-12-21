@@ -59,9 +59,18 @@ Process {
   }
 
   function jsonErrorMessage(payload) {
-    if (!payload || typeof payload !== "object" || Array.isArray(payload) || !payload.error) return ""
-    var error = payload.error
-    var detail = error && typeof error === "object" ? error.message : error
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return ""
+    var detail
+    if (payload.error) {
+      var error = payload.error
+      detail = error && typeof error === "object" ? error.message : error
+    } else if (payload.error_code !== undefined && payload.error_code !== null) {
+      // Music Assistant 2.11+ refuses commands as {error_code, details}, where
+      // details is a short reason such as "Kitchen is switched off."
+      detail = payload.details
+    } else {
+      return ""
+    }
     detail = String(detail || "request rejected").replace(/\s+/g, " ")
     if (detail.length > 300) detail = detail.substring(0, 300) + "…"
     return "Music Assistant " + (request.label || "request") + ": " + detail
@@ -126,6 +135,14 @@ Process {
 
       var data = null
       var failure = request.failureMessage(curlCode, httpStatus)
+      // A refused command arrives as a 4xx/5xx with its reason in the body;
+      // show that reason. Auth failures keep their fixed text.
+      if (failure !== "" && curlCode === 0 && httpStatus >= 400 && httpStatus !== 401 && httpStatus !== 403) {
+        try {
+          var refused = request.jsonErrorMessage(JSON.parse(raw))
+          if (refused !== "") failure = refused
+        } catch (e) {}
+      }
       request.replyValid = false
       if (failure === "") {
         try {

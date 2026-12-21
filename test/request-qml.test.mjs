@@ -32,6 +32,7 @@ test("MaRequest preserves JS arrays across callback and queued requests in real 
       {raw:JSON.stringify({error:{message:"rejected"}}),expected:null,error:"Music Assistant test: rejected"},
       {raw:"__MA_HTTP__ 0 401\n"+JSON.stringify({error:{message:"secret detail"}}),expected:null,error:"Music Assistant authentication failed (test) [HTTP 401]"},
       {raw:"__MA_HTTP__ 28 000\n",expected:null,error:"Music Assistant test timed out"},
+      {raw:"__MA_HTTP__ 0 404\n"+JSON.stringify({error_code:10,details:"The player is not available."}),expected:null,error:"Music Assistant test: The player is not available."},
       {raw:"null",expected:null,error:""},
       {raw:"",expected:null,error:"Music Assistant test returned invalid data"}
     ]
